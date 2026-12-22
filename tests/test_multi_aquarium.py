@@ -11,6 +11,7 @@ from custom_components.jbl_proscan.const import (
     CONF_AQUARIUM_ID,
     CONF_EMAIL,
     CONF_REMINDER_DAYS,
+    DOMAIN,
 )
 
 
@@ -62,6 +63,6 @@ async def test_remaining_entries_use_separate_import_flows():
     for call, aquarium_id in zip(
         flow_manager.async_init.await_args_list, ["1", "2"]
     ):
-        assert call.args[0] == "jbl_proscan"
+        assert call.args[0] == DOMAIN
         assert call.kwargs["data"][CONF_AQUARIUM_ID] == aquarium_id
         assert call.kwargs["data"][CONF_REMINDER_DAYS] == 14
