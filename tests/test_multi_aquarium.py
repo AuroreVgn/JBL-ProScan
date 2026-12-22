@@ -31,7 +31,9 @@ async def test_import_creates_independent_entry_without_internal_name():
     }
     await flow.async_step_import(data)
 
-    flow.async_set_unique_id.assert_awaited_once_with("user@example.com_854251")
+    flow.async_set_unique_id.assert_awaited_once_with(
+        "user@example.com_854251",
+    )
     flow._abort_if_unique_id_configured.assert_called_once()
     flow.async_create_entry.assert_called_once()
     kwargs = flow.async_create_entry.call_args.kwargs
