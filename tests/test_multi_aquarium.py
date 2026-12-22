@@ -45,13 +45,23 @@ async def test_remaining_entries_use_separate_import_flows():
     flow = JBLProScanConfigFlow()
     flow._credentials = {CONF_EMAIL: "user@example.com", "password": "secret"}
     flow._aquariums = {"1": "First — 1", "2": "Second — 2"}
-    manager = MagicMock()
-    manager.flow.async_init = AsyncMock()
-    flow.hass = manager
+
+    # Match the real Home Assistant path used by the config flow:
+    # hass.config_entries.flow.async_init.
+    flow_manager = MagicMock()
+    flow_manager.async_init = AsyncMock()
+    config_entries_manager = MagicMock()
+    config_entries_manager.flow = flow_manager
+    hass = MagicMock()
+    hass.config_entries = config_entries_manager
+    flow.hass = hass
 
     await flow._async_create_remaining_entries(["1", "2"], 14)
 
-    assert manager.flow.async_init.await_count == 2
-    for call, aquarium_id in zip(manager.flow.async_init.await_args_list, ["1", "2"]):
+    assert flow_manager.async_init.await_count == 2
+    for call, aquarium_id in zip(
+        flow_manager.async_init.await_args_list, ["1", "2"]
+    ):
+        assert call.args[0] == "jbl_proscan"
         assert call.kwargs["data"][CONF_AQUARIUM_ID] == aquarium_id
         assert call.kwargs["data"][CONF_REMINDER_DAYS] == 14
