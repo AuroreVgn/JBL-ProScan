@@ -17,7 +17,7 @@ from custom_components.jbl_proscan.const import (
 
 @pytest.mark.asyncio
 async def test_import_creates_independent_entry_without_internal_name():
-    """Imported entries retain the correct ID and do not store UI-only names."""
+    """Imported entries retain IDs without storing UI-only names."""
     flow = JBLProScanConfigFlow()
     flow.async_set_unique_id = AsyncMock()
     flow._abort_if_unique_id_configured = MagicMock()
@@ -42,7 +42,7 @@ async def test_import_creates_independent_entry_without_internal_name():
 
 @pytest.mark.asyncio
 async def test_remaining_entries_use_separate_import_flows():
-    """Each additional aquarium starts an independent Home Assistant flow."""
+    """Each additional aquarium starts an independent flow."""
     flow = JBLProScanConfigFlow()
     flow._credentials = {CONF_EMAIL: "user@example.com", "password": "secret"}
     flow._aquariums = {"1": "First — 1", "2": "Second — 2"}
@@ -60,9 +60,8 @@ async def test_remaining_entries_use_separate_import_flows():
     await flow._async_create_remaining_entries(["1", "2"], 14)
 
     assert flow_manager.async_init.await_count == 2
-    for call, aquarium_id in zip(
-        flow_manager.async_init.await_args_list, ["1", "2"]
-    ):
+    calls = flow_manager.async_init.await_args_list
+    for call, aquarium_id in zip(calls, ("1", "2")):
         assert call.args[0] == DOMAIN
         assert call.kwargs["data"][CONF_AQUARIUM_ID] == aquarium_id
         assert call.kwargs["data"][CONF_REMINDER_DAYS] == 14
